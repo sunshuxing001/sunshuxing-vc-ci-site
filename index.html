@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Lucky Agent · luckyagent.loc.cc</title>
+    <meta name="description" content="Lucky Agent 首页草稿 — 今日运势抽签，好运代理人。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #07090e;
+        --bg-2: #0c0f16;
+        --ink: #ece5d3;
+        --ink-dim: #a79f8a;
+        --ink-faint: #6f6a5c;
+        --gold: #c9a45c;
+        --gold-bright: #e8c87e;
+        --gold-deep: #9a7a3a;
+        --vermillion: #c8402a;
+        --vermillion-bright: #e0522f;
+        --line: rgba(201, 164, 92, 0.22);
+        --line-soft: rgba(236, 229, 211, 0.09);
+        --paper: #f2e9d5;
+        --paper-ink: #2b2118;
+        --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+        --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --display: "Cormorant Garamond", "Noto Serif SC", serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 620px at 78% -8%, rgba(201, 164, 92, 0.10), transparent 62%),
+          radial-gradient(820px 560px at 8% 30%, rgba(200, 64, 42, 0.06), transparent 60%),
+          linear-gradient(180deg, var(--bg-2), var(--bg) 46%);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+
+      /* fine gilt frame, like a mounted scroll */
+      .frame {
+        position: fixed;
+        inset: 14px;
+        border: 1px solid var(--line);
+        pointer-events: none;
+        z-index: 40;
+      }
+      .frame::before,
+      .frame::after {
+        content: "";
+        position: absolute;
+        width: 18px; height: 18px;
+        border-color: var(--gold);
+        border-style: solid;
+      }
+      .frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+      .frame::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 clamp(22px, 5vw, 56px);
+        position: relative;
+      }
+
+      /* ---------- header ---------- */
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 34px 0 8px;
+        flex-wrap: wrap;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+      .seal-mark {
+        width: 34px; height: 34px;
+        display: grid; place-items: center;
+        background: var(--vermillion);
+        color: #f7ead9;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 19px;
+        border-radius: 5px;
+        transform: rotate(-3deg);
+        box-shadow: 0 4px 16px rgba(200, 64, 42, 0.35);
+        flex: none;
+      }
+      .brand-name {
+        font-family: var(--display);
+        font-size: 19px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .brand-name em { color: var(--gold-bright); font-style: italic; text-transform: none; letter-spacing: 0.06em; font-size: 21px; }
+      .header-meta {
+        display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+        font-size: 13px; color: var(--ink-dim);
+      }
+      .domain-chip {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px;
+        color: var(--gold-bright);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        background: rgba(201, 164, 92, 0.06);
+        letter-spacing: 0.02em;
+      }
+
+      /* ---------- hero ---------- */
+      .hero {
+        display: grid;
+        grid-template-columns: 1.02fr 0.98fr;
+        gap: clamp(28px, 5vw, 72px);
+        align-items: center;
+        padding: clamp(26px, 5vh, 58px) 0 clamp(40px, 6vh, 72px);
+        position: relative;
+      }
+      .stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .stars i {
+        position: absolute;
+        border-radius: 50%;
+        background: #e8c87e;
+        opacity: 0.25;
+        animation: twinkle 3.6s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.12; transform: scale(0.8); }
+        50% { opacity: 0.65; transform: scale(1.25); }
+      }
+
+      .vertical-note {
+        position: absolute;
+        top: 8%;
+        writing-mode: vertical-rl;
+        font-family: var(--serif);
+        font-size: 15px;
+        letter-spacing: 0.55em;
+        color: rgba(201, 164, 92, 0.38);
+        user-select: none;
+      }
+      .vertical-note.left { left: -6px; }
+      .vertical-note.right { right: -6px; }
+
+      .hero-copy { position: relative; z-index: 2; }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 12px;
+        font-size: 12.5px; letter-spacing: 0.34em; color: var(--gold);
+        text-transform: uppercase; margin: 0 0 20px;
+      }
+      .eyebrow::before { content: ""; width: 34px; height: 1px; background: var(--gold-deep); }
+
+      h1 {
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(58px, 8.4vw, 104px);
+        line-height: 0.98;
+        letter-spacing: 0.01em;
+      }
+      h1 .lucky {
+        font-style: italic;
+        background: linear-gradient(100deg, #f0d69a 0%, var(--gold-bright) 38%, #a37f3d 72%, #e8c87e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      h1 .agent { color: var(--ink); }
+
+      .subtitle {
+        margin: 22px 0 0;
+        font-family: var(--serif);
+        font-size: clamp(21px, 2.6vw, 27px);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--ink);
+      }
+      .subtitle .dot { color: var(--vermillion-bright); margin: 0 0.35em; }
+      .subtitle-domain {
+        display: block;
+        margin-top: 10px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: clamp(14px, 1.8vw, 16.5px);
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        color: var(--gold-bright);
+      }
+      .lede {
+        margin: 24px 0 0;
+        max-width: 30em;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--ink-dim);
+      }
+      .lede strong { color: var(--ink); font-weight: 500; }
+
+      .hero-stats {
+        display: flex;
+        gap: 0;
+        margin-top: 40px;
+        border-top: 1px solid var(--line-soft);
+        border-bottom: 1px solid var(--line-soft);
+        max-width: 520px;
+      }
+      .hero-stats > div {
+        flex: 1;
+        padding: 16px 18px 15px 0;
+      }
+      .hero-stats > div + div { border-left: 1px solid var(--line-soft); padding-left: 18px; }
+      .stat-label { font-size: 12px; letter-spacing: 0.22em; color: var(--ink-faint); margin: 0 0 6px; }
+      .stat-value { font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); margin: 0; white-space: nowrap; }
+      .stat-value .gold { color: var(--gold-bright); }
+
+      /* ---------- stage: cylinder + slip ---------- */
+      .stage {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .cylinder-zone {
+        position: relative;
+        width: min(340px, 78vw);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .cylinder-zone:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 6px; border-radius: 12px; }
+      .halo {
+        position: absolute;
+        inset: 6% -14% auto;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(232, 200, 126, 0.16), rgba(232, 200, 126, 0.04) 55%, transparent 70%);
+        animation: haloPulse 4.5s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes haloPulse {
+        0%, 100% { transform: scale(0.97); opacity: 0.8; }
+        50% { transform: scale(1.04); opacity: 1; }
+      }
+      .cylinder-svg { display: block; width: 100%; height: auto; position: relative; filter: drop-shadow(0 26px 34px rgba(0,0,0,0.55)); }
+      .stick {
+        transform-box: view-box;
+        transform-origin: 160px 215px;
+        transform: rotate(var(--r, 0deg));
+        animation: sway 4.2s ease-in-out infinite;
+        animation-delay: var(--d, 0s);
+      }
+      @keyframes sway {
+        0%, 100% { transform: rotate(calc(var(--r, 0deg) - 0.9deg)); }
+        50% { transform: rotate(calc(var(--r, 0deg) + 0.9deg)); }
+      }
+      .shaking .cylinder-svg { animation: shake 0.12s linear infinite; }
+      .shaking .stick { animation-duration: 0.16s; }
+      @keyframes shake {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(-3px, 1px) rotate(-1.6deg); }
+        50% { transform: translate(2px, -2px) rotate(1.2deg); }
+        75% { transform: translate(-2px, -1px) rotate(-0.8deg); }
+        100% { transform: translate(3px, 1px) rotate(1.5deg); }
+      }
+
+      /* the chosen stick that leaps out */
+      .chosen-stick {
+        position: absolute;
+        left: 50%;
+        top: 16%;
+        width: 13px;
+        height: 168px;
+        margin-left: -6.5px;
+        border-radius: 7px 7px 4px 4px;
+        background: linear-gradient(180deg, var(--vermillion-bright) 0 26px, #e6c491 26px, #c9a05f 100%);
+        box-shadow: 0 0 26px rgba(232, 200, 126, 0.75), 0 10px 22px rgba(0,0,0,0.5);
+        opacity: 0;
+        transform: translateY(56px) rotate(0deg);
+        pointer-events: none;
+        z-index: 3;
+      }
+      .chosen-stick::after {
+        content: "吉";
+        position: absolute;
+        top: 44px; left: 0; right: 0;
+        text-align: center;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 11px;
+        color: #6b3a17;
+      }
+      .chosen-stick.rise {
+        opacity: 1;
+        transform: translateY(-88px) rotate(7deg);
+        transition: transform 0.55s cubic-bezier(0.18, 1.4, 0.36, 1), opacity 0.18s ease;
+      }
+      .chosen-stick.settle {
+        opacity: 0;
+        transform: translateY(-118px) rotate(10deg);
+        transition: transform 0.5s ease-in, opacity 0.45s ease;
+      }
+
+      .particles { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+      .particles i {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--gold-bright);
+        box-shadow: 0 0 8px rgba(232, 200, 126, 0.9);
+        animation: burst 0.95s cubic-bezier(0.12, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes burst {
+        0% { transform: translate(0, 0) scale(1); opacity: 1; }
+        100% { transform: translate(var(--tx), var(--ty)) scale(0.15); opacity: 0; }
+      }
+
+      .draw-btn {
+        margin-top: 6px;
+        position: relative;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 56px;
+        padding: 14px 42px;
+        border: 1px solid rgba(240, 214, 154, 0.65);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #e9cd8a, #c9a45c 55%, #a37f3d);
+        color: #2b1f0c;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        cursor: pointer;
+        box-shadow: 0 12px 32px rgba(201, 164, 92, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .draw-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 18px 40px rgba(201,164,92,0.36), inset 0 1px 0 rgba(255,255,255,0.55); }
+      .draw-btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+      .draw-btn:disabled { cursor: wait; filter: saturate(0.55) brightness(0.9); }
+      .draw-btn:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+      .draw-btn svg { flex: none; }
+      .draw-hint { margin: 13px 0 0; font-size: 13px; color: var(--ink-faint); letter-spacing: 0.08em; text-align: center; }
+
+      /* ---------- fortune slip ---------- */
+      .slip {
+        margin-top: 30px;
+        width: min(430px, 100%);
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.5), transparent 30%),
+          var(--paper);
+        color: var(--paper-ink);
+        border-radius: 6px;
+        padding: 10px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.55), 0 4px 14px rgba(0,0,0,0.4);
+        transform: rotate(-0.6deg);
+        position: relative;
+        transition: box-shadow 0.5s ease;
+      }
+      .slip.supreme { box-shadow: 0 30px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(232,200,126,0.7), 0 0 54px rgba(232,200,126,0.4); }
+      .slip-inner {
+        border: 1px solid rgba(160, 60, 38, 0.45);
+        outline: 1px solid rgba(160, 60, 38, 0.18);
+        outline-offset: 3px;
+        border-radius: 3px;
+        padding: 26px 26px 22px;
+        position: relative;
+        overflow: hidden;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+      }
+      .slip-watermark {
+        position: absolute;
+        right: -18px; bottom: -34px;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 170px;
+        line-height: 1;
+        color: rgba(160, 60, 38, 0.07);
+        pointer-events: none;
+        user-select: none;
+      }
+      .slip.reveal { animation: slipIn 0.65s cubic-bezier(0.2, 1.25, 0.34, 1); }
+      @keyframes slipIn {
+        0% { transform: rotate(2.4deg) translateY(26px) scale(0.96); opacity: 0; }
+        100% { transform: rotate(-0.6deg) translateY(0) scale(1); opacity: 1; }
+      }
+
+      .slip-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12px;
+        letter-spacing: 0.26em;
+        color: #8a6a45;
+        border-bottom: 1px dashed rgba(138, 106, 69, 0.4);
+        padding-bottom: 12px;
+      }
+      .slip-grade-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .slip-grade {
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(42px, 10vw, 54px);
+        line-height: 1.1;
+        letter-spacing: 0.08em;
+        color: #33302a;
+        margin: 0;
+      }
+      .slip-grade .grade-hot { color: var(--vermillion); }
+      .grade-en {
+        font-family: var(--display);
+        font-style: italic;
+        font-size: 16px;
+        letter-spacing: 0.14em;
+        color: #8a6a45;
+        margin: 4px 0 0;
+      }
+      .slip-seal {
+        margin-left: auto;
+        flex: none;
+        width: 52px; height: 52px;
+        display: grid; place-items: center;
+        background: var(--vermillion);
+        color: #f7ead9;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 27px;
+        border-radius: 6px;
+        transform: rotate(5deg);
+        box-shadow: inset 0 0 0 2px rgba(247,234,217,0.35);
+        opacity: 0;
+      }
+      .slip-seal.stamp { animation: stampIn 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) 0.28s forwards; }
+      @keyframes stampIn {
+        0% { opacity: 0; transform: rotate(16deg) scale(2.1); }
+        60% { opacity: 1; transform: rotate(4deg) scale(0.94); }
+        100% { opacity: 1; transform: rotate(5deg) scale(1); }
+      }
+
+      .slip-fortune {
+        margin: 18px 0 0;
+        font-family: var(--serif);
+        font-size: 18.5px;
+        font-weight: 600;
+        line-height: 1.85;
+        color: #3d3226;
+        min-height: 3.7em;
+      }
+
+      .luck-meter { margin-top: 18px; }
+      .luck-meter-head {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 12.5px; letter-spacing: 0.2em; color: #8a6a45; margin-bottom: 8px;
+      }
+      .luck-meter-head b { font-family: var(--display); font-size: 22px; letter-spacing: 0.04em; color: var(--vermillion); }
+      .meter-track { height: 7px; border-radius: 99px; background: rgba(138,106,69,0.2); overflow: hidden; }
+      .meter-fill {
+        height: 100%; width: 0;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #a37f3d, var(--gold-bright) 60%, var(--vermillion-bright));
+        transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      }
+
+      .slip-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px dashed rgba(138, 106, 69, 0.4);
+      }
+      .meta-label { font-size: 11.5px; letter-spacing: 0.24em; color: #9a7c55; margin: 0 0 7px; }
+      .meta-value { font-family: var(--serif); font-weight: 700; font-size: 19px; color: #33302a; margin: 0; display: flex; align-items: center; gap: 8px; }
+      .meta-value .num { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--vermillion); }
+      .swatch {
+        width: 20px; height: 20px; border-radius: 50%; flex: none;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.2);
+        background: #c9a45c;
+      }
+
+      .yi-ji { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+      .yi-ji span {
+        font-size: 13.5px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        line-height: 1.4;
+      }
+      .yi-ji .yi { background: rgba(47, 93, 80, 0.13); color: #2f5d50; border: 1px solid rgba(47,93,80,0.3); }
+      .yi-ji .ji { background: rgba(200, 64, 42, 0.09); color: #a03a24; border: 1px solid rgba(200,64,42,0.28); }
+      .yi-ji b { font-family: var(--serif); margin-right: 5px; }
+
+      .slip-empty { text-align: center; margin: auto 0; padding: 26px 6px; }
+      .slip-empty .big {
+        font-family: var(--serif); font-weight: 900; font-size: 34px;
+        letter-spacing: 0.3em; text-indent: 0.3em; color: #4a3d2c; margin: 0;
+      }
+      .slip-empty p { margin: 14px 0 0; font-size: 14.5px; line-height: 1.9; color: #8a6a45; }
+
+      /* ---------- lower section ---------- */
+      .lower {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(30px, 5vw, 76px);
+        padding: clamp(36px, 6vh, 64px) 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      .lower h2 {
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        margin: 0 0 6px;
+        display: flex; align-items: baseline; gap: 14px;
+      }
+      .lower h2 .en {
+        font-family: var(--display); font-style: italic; font-weight: 500;
+        font-size: 16px; letter-spacing: 0.1em; color: var(--gold);
+      }
+      .rule-row {
+        display: flex; gap: 20px; align-items: baseline;
+        padding: 18px 2px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .rule-row .no {
+        font-family: var(--display); font-style: italic;
+        font-size: 24px; color: var(--gold); flex: none; width: 34px;
+      }
+      .rule-row h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 17.5px; letter-spacing: 0.1em; }
+      .rule-row p { margin: 0; font-size: 14.5px; line-height: 1.85; color: var(--ink-dim); }
+
+      .grade-row {
+        display: flex; align-items: baseline; gap: 16px;
+        padding: 15px 2px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .grade-row .g-name {
+        font-family: var(--serif); font-weight: 900; font-size: 18px;
+        letter-spacing: 0.12em; flex: none; width: 86px;
+      }
+      .grade-row .g-bar { flex: 1; height: 5px; border-radius: 99px; background: rgba(236,229,211,0.09); overflow: hidden; align-self: center; }
+      .grade-row .g-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright)); }
+      .grade-row .g-desc { font-size: 13.5px; color: var(--ink-dim); flex: none; width: 132px; text-align: right; line-height: 1.6; }
+      .grade-note { margin: 16px 0 0; font-size: 13px; line-height: 1.85; color: var(--ink-faint); }
+
+      footer {
+        border-top: 1px solid var(--line-soft);
+        padding: 28px 0 46px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px 28px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--ink-faint);
+        line-height: 1.8;
+      }
+      footer .foot-domain { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink-dim); letter-spacing: 0.04em; }
+      footer .foot-en { font-family: var(--display); font-style: italic; font-size: 15px; letter-spacing: 0.14em; color: var(--gold-deep); }
+
+      .visually-hidden {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 920px) {
+        .hero { grid-template-columns: 1fr; padding-top: 22px; }
+        .vertical-note { display: none; }
+        .lede { max-width: 36em; }
+        .lower { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 560px) {
+        .frame { inset: 8px; }
+        header { padding-top: 26px; }
+        .header-meta .today-text { display: none; }
+        h1 { font-size: clamp(54px, 15.5vw, 72px); }
+        .hero-stats { max-width: none; }
+        .hero-stats > div { padding-right: 10px; }
+        .hero-stats > div + div { padding-left: 12px; }
+        .stat-value { font-size: 16.5px; }
+        .slip-inner { padding: 22px 20px 20px; }
+        .slip-meta { gap: 8px; }
+        .meta-value { font-size: 16.5px; }
+        .grade-row .g-desc { width: 104px; }
+        .draw-btn { width: min(340px, 100%); justify-content: center; }
+        footer { justify-content: center; text-align: center; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span class="seal-mark" aria-hidden="true">吉</span>
+          <span class="brand-name"><em>Lucky</em> Agent</span>
+        </div>
+        <div class="header-meta">
+          <span class="today-text" id="headerDate"></span>
+          <span class="domain-chip">luckyagent.loc.cc</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-label="Lucky Agent 今日运势抽签">
+          <div class="stars" id="stars" aria-hidden="true"></div>
+          <span class="vertical-note left" aria-hidden="true">心诚则灵</span>
+          <span class="vertical-note right" aria-hidden="true">好运常伴</span>
+
+          <div class="hero-copy">
+            <p class="eyebrow">Good luck, on demand</p>
+            <h1><span class="lucky">Lucky</span> <span class="agent">Agent</span></h1>
+            <p class="subtitle">
+              好运代理人<span class="dot">·</span>今日运势抽签
+              <span class="subtitle-domain">luckyagent.loc.cc</span>
+            </p>
+            <p class="lede">
+              每天一签，<strong>心诚则灵</strong>。抽到上上签别得意忘形，抽到下签也别慌——
+              签是抽着玩的，好运是过出来的。摇一摇签筒，看看今天的运气站在哪一边。
+            </p>
+
+            <div class="hero-stats" aria-label="今日抽签统计">
+              <div>
+                <p class="stat-label">今日</p>
+                <p class="stat-value" id="statDate">—</p>
+              </div>
+              <div>
+                <p class="stat-label">已抽</p>
+                <p class="stat-value"><span class="gold" id="statCount">0</span> 支</p>
+              </div>
+              <div>
+                <p class="stat-label">今日最佳</p>
+                <p class="stat-value" id="statBest">待抽取</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage">
+            <div class="cylinder-zone" id="cylinderZone" role="button" tabindex="0"
+                 aria-label="摇签筒，抽一支今日运势签">
+              <div class="halo" aria-hidden="true"></div>
+              <div class="chosen-stick" id="chosenStick" aria-hidden="true"></div>
+              <div class="particles" id="particles" aria-hidden="true"></div>
+              <svg class="cylinder-svg" viewBox="0 0 320 368" role="img" aria-label="装满运势签的签筒">
+                <defs>
+                  <linearGradient id="lacquer" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#3a1712" />
+                    <stop offset="0.28" stop-color="#5c2318" />
+                    <stop offset="0.52" stop-color="#7a2f1e" />
+                    <stop offset="0.78" stop-color="#4c1c13" />
+                    <stop offset="1" stop-color="#2c110d" />
+                  </linearGradient>
+                  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#b98d54" />
+                    <stop offset="0.5" stop-color="#e6c491" />
+                    <stop offset="1" stop-color="#a87c44" />
+                  </linearGradient>
+                  <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#9a7a3a" />
+                    <stop offset="0.5" stop-color="#e8c87e" />
+                    <stop offset="1" stop-color="#9a7a3a" />
+                  </linearGradient>
+                </defs>
+
+                <!-- sticks -->
+                <g id="sticks"></g>
+
+                <!-- cylinder body -->
+                <ellipse cx="160" cy="196" rx="92" ry="19" fill="#160b09" stroke="url(#goldLine)" stroke-width="2.5" />
+                <ellipse cx="160" cy="194" rx="78" ry="14" fill="#0d0605" />
+                <path d="M68,196 L252,196 L238,338 Q160,356 82,338 Z" fill="url(#lacquer)" />
+                <path d="M68,196 L252,196 L250,214 L70,214 Z" fill="rgba(232,200,126,0.16)" />
+                <line x1="71" y1="222" x2="249" y2="222" stroke="url(#goldLine)" stroke-width="1.6" opacity="0.85" />
+                <line x1="80" y1="326" x2="240" y2="326" stroke="url(#goldLine)" stroke-width="1.6" opacity="0.7" />
+                <text x="160" y="298" text-anchor="middle" font-family="'Noto Serif SC', serif"
+                      font-weight="900" font-size="62" fill="#e8c87e" letter-spacing="2">吉</text>
+                <text x="160" y="320" text-anchor="middle" font-family="'Cormorant Garamond', serif"
+                      font-size="13" letter-spacing="6" fill="#c9a45c">LUCKY</text>
+                <!-- side cloud ornaments -->
+                <g fill="none" stroke="#c9a45c" stroke-width="1.6" opacity="0.55">
+                  <path d="M92,262 q10,-12 22,-4 q12,-8 20,2" />
+                  <path d="M188,262 q10,-12 22,-4 q12,-8 20,2" />
+                  <path d="M96,278 q8,-9 17,-3 q9,-6 15,2" />
+                  <path d="M192,278 q8,-9 17,-3 q9,-6 15,2" />
+                </g>
+              </svg>
+            </div>
+
+            <button class="draw-btn" id="drawBtn" type="button">
+              <svg width="17" height="26" viewBox="0 0 17 26" aria-hidden="true">
+                <rect x="5.5" y="1" width="6" height="24" rx="3" transform="rotate(14 8.5 13)" fill="#7a2f1e" />
+                <rect x="5.5" y="1" width="6" height="7" rx="3" transform="rotate(14 8.5 13)" fill="#c8402a" />
+              </svg>
+              <span id="drawBtnText">抽一支签</span>
+            </button>
+            <p class="draw-hint">点按钮，或直接摇一摇签筒 · 抽着玩，不限次数</p>
+
+            <article class="slip" id="slip" aria-label="运势签文">
+              <div class="slip-inner">
+                <span class="slip-watermark" aria-hidden="true">吉</span>
+                <div class="slip-top">
+                  <span>今日运势</span>
+                  <span id="slipDate">LUCKY AGENT</span>
+                </div>
+                <div id="slipBody">
+                  <div class="slip-empty">
+                    <p class="big">心诚则灵</p>
+                    <p>默念一个今天最想顺顺利利的小愿望，<br />然后抽一支签，看看好运怎么说。</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <p class="visually-hidden" role="status" aria-live="polite" id="liveRegion"></p>
+          </div>
+        </section>
+
+        <section class="lower" aria-label="好运守则与签级一览">
+          <div>
+            <h2>好运守则 <span class="en">house rules of luck</span></h2>
+            <div class="rule-row">
+              <span class="no">01</span>
+              <div>
+                <h3>遇事不慌</h3>
+                <p>签抽得再差，也只是今天的开场白。先深呼吸，再想办法，好运最喜欢冷静的人。</p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <span class="no">02</span>
+              <div>
+                <h3>见好就收</h3>
+                <p>抽到上上签就带着它出门，别贪心连抽二十支——好运和奶茶一样，适量最甜。</p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <span class="no">03</span>
+              <div>
+                <h3>笑口常开</h3>
+                <p>运气这东西，三分靠天，七分靠脸上的笑。先笑出来，好事才好意思找上门。</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2>签级一览 <span class="en">the six grades</span></h2>
+            <div id="gradeList"></div>
+            <p class="grade-note">上上签难得一遇，下签也只是偶尔串门。无论抽到哪一支，今天都值得认真过。</p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span><span class="foot-domain">luckyagent.loc.cc</span> 首页草稿 · 预览版，尚未正式上线</span>
+        <span>签文仅供娱乐，好运靠自己争取</span>
+        <span class="foot-en">Good luck, every day.</span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var GRADES = [
+          {
+            name: "上上签", en: "Supreme Luck", weight: 8, index: [95, 100],
+            desc: "万事顺遂，宜乘胜追击",
+            fortunes: [
+              "万事顺遂，连 Wi-Fi 都是满格。今天适合大胆开口，好消息已经在路上了。",
+              "紫气东来，干啥啥成。把一直想做的事排到今天，运气会亲自给你开绿灯。",
+              "贵人运爆棚，排队都能排到最快的那一列。记得把好运分一点给身边的人。",
+              "心想事成的一天，连闹钟都叫得格外温柔。适合表白、谈判和买彩票之外的正事。",
+              "好运连连，旧难题自己长腿跑了。今天的你，就是朋友圈里的锦鲤本鲤。",
+              "天时地利人和全占了。别犹豫，迈出那一步，剩下的交给运气和实力。"
+            ]
+          },
+          {
+            name: "上签", en: "Great Luck", weight: 24, index: [85, 94],
+            desc: "诸事皆宜，稳步向前",
+            fortunes: [
+              "顺风顺水的一天，小麻烦绕道走。适合推进计划，也适合犒劳自己一顿好的。",
+              "灵感在线，难题有解。卡了很久的事，今天换个角度就通了。",
+              "人缘极佳，说话有人听，做事有人帮。适合约朋友，也适合谈合作。",
+              "财运小旺，适合存钱和精打细算，不适合冲动下单——好运也怕购物车。",
+              "精神抖擞，效率翻倍。把最难的任务放在上午，下午就可以摸鱼摸得理直气壮。",
+              "出门遇贵人，在家有好事。今天适合早点出门，说不定就撞上机会了。"
+            ]
+          },
+          {
+            name: "中上签", en: "Good Luck", weight: 32, index: [72, 84],
+            desc: "小有波澜，终归顺利",
+            fortunes: [
+              "整体向好，偶有小插曲。别跟小插曲较劲，它只是来客串的。",
+              "努力会有回响，只是回声慢半拍。坚持住，今天适合把事情做完。",
+              "适合整理和复盘。桌面清爽了，运气自然就有了落脚的地方。",
+              "桃花与人缘都不错，就是别贪多。认真回一条消息，比群发十条管用。",
+              "小财可得，大财靠攒。今天适合记账，你会发现自己比想象中富有。",
+              "身体在提醒你：早点睡。睡个好觉，明天的签自然就上去了。"
+            ]
+          },
+          {
+            name: "中签", en: "Fair Luck", weight: 24, index: [58, 71],
+            desc: "平平淡淡，也是福气",
+            fortunes: [
+              "无功无过的一天，正适合稳扎稳打。平淡不是无聊，是运气在蓄力。",
+              "事情不快不慢，刚好够你把每一步踩实。适合处理积压的小事。",
+              "今天宜低调，忌出风头。把功劳让一点出去，人缘会悄悄涨回来。",
+              "运气在及格线以上徘徊。喝杯热茶，散个步，它就愿意多陪你一会儿。",
+              "适合学习新东西，哪怕只学十分钟。未来的好运，都是今天埋的种子。",
+              "别和别人比进度，你的时区没毛病。按自己的节奏来，就是最顺的路。"
+            ]
+          },
+          {
+            name: "平签", en: "Steady Luck", weight: 9, index: [45, 57],
+            desc: "守成为上，静待时机",
+            fortunes: [
+              "今天宜守不宜攻，大事缓一缓，小事慢慢来。苟住，就是胜利。",
+              "运气在打盹，别吵醒它。适合早睡、泡脚、把手机放远一点。",
+              "容易想太多的一天。记住：脑补的麻烦，九成不会发生。",
+              "适合断舍离。扔掉一件旧物，运气就多一个空位坐下。",
+              "说话慢半拍，决定晚一天。今天的谨慎，是明天的底气。",
+              "没什么大起大落，本身就是一种福气。平平安安，就是上签的底色。"
+            ]
+          },
+          {
+            name: "下签", en: "Tough Luck", weight: 3, index: [30, 44],
+            desc: "小小低谷，明天反弹",
+            fortunes: [
+              "今天运气请假了，但只请一天。早点休息，明天它会带着补偿回来。",
+              "宜躺平，忌折腾。把期待调低一点，惊喜反而更容易出现。",
+              "小倒霉都是垫脚石。踩稳了，明天就能站得比今天高一点。",
+              "别做重大决定，先把饭吃好。吃饱了，运气就没那么欺负人了。",
+              "水逆体验卡一张，今日到期。笑笑就过去了，你比运气耐打得多。",
+              "低谷的好处是：往哪走都是上坡。今天适合给自己一个拥抱。"
+            ]
+          }
+        ];
+
+        var COLORS = [
+          { name: "鎏金", hex: "#c9a227" }, { name: "朱砂", hex: "#c8402a" },
+          { name: "黛蓝", hex: "#2e4a6b" }, { name: "松绿", hex: "#2f5d50" },
+          { name: "藕荷", hex: "#b98a9e" }, { name: "月白", hex: "#dfe6ea" },
+          { name: "檀紫", hex: "#6b4a7a" }, { name: "柿橙", hex: "#d97b36" },
+          { name: "青瓷", hex: "#7fa8a0" }, { name: "玄青", hex: "#263238" },
+          { name: "杏黄", hex: "#e0a83e" }, { name: "绯红", hex: "#c23b4e" },
+          { name: "竹青", hex: "#6d9c59" }, { name: "靛青", hex: "#2b3a67" }
+        ];
+
+        var YI = ["早睡", "喝杯热茶", "给朋友发消息", "整理桌面", "散步晒太阳", "说干就干",
+                  "夸夸自己", "尝一道新菜", "存一笔小钱", "断舍离", "听老歌", "伸个懒腰"];
+        var JI = ["熬夜刷手机", "冲动消费", "空腹开会", "和闹钟较劲", "囤积焦虑", "拖延回复",
+                  "贪凉吃冰", "为小事较真", "久坐不动", "空腹喝咖啡", "立太多 flag", "翻旧账"];
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var drawing = false;
+        var drawCount = 0;
+        var bestGradeIdx = -1;
+        var lastFortune = "";
+
+        var drawBtn = document.getElementById("drawBtn");
+        var drawBtnText = document.getElementById("drawBtnText");
+        var cylinderZone = document.getElementById("cylinderZone");
+        var chosenStick = document.getElementById("chosenStick");
+        var particles = document.getElementById("particles");
+        var slip = document.getElementById("slip");
+        var slipBody = document.getElementById("slipBody");
+        var liveRegion = document.getElementById("liveRegion");
+
+        /* ---- date ---- */
+        var now = new Date();
+        var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+        var dateText = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+        document.getElementById("headerDate").textContent = dateText + " · " + weekdays[now.getDay()];
+        document.getElementById("statDate").textContent = (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+        document.getElementById("slipDate").textContent =
+          now.getFullYear() + "." + pad(now.getMonth() + 1) + "." + pad(now.getDate());
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function pickTwo(arr) {
+          var a = pick(arr), b = pick(arr), guard = 0;
+          while (b === a && guard++ < 20) b = pick(arr);
+          return [a, b];
+        }
+
+        /* ---- build sticks in the cylinder ---- */
+        (function buildSticks() {
+          var g = document.getElementById("sticks");
+          var angles = [-26, -20, -15, -10, -6, -2, 2, 6, 10, 15, 20, 26];
+          var heights = [128, 148, 138, 158, 146, 164, 152, 160, 142, 154, 136, 126];
+          var ns = "http://www.w3.org/2000/svg";
+          angles.forEach(function (angle, i) {
+            var stick = document.createElementNS(ns, "g");
+            stick.setAttribute("class", "stick");
+            stick.style.setProperty("--r", angle + "deg");
+            stick.style.setProperty("--d", (i * 0.23).toFixed(2) + "s");
+            var h = heights[i];
+            var body = document.createElementNS(ns, "rect");
+            body.setAttribute("x", "154.5");
+            body.setAttribute("y", String(215 - h));
+            body.setAttribute("width", "11");
+            body.setAttribute("height", String(h));
+            body.setAttribute("rx", "5.5");
+            body.setAttribute("fill", "url(#wood)");
+            var tip = document.createElementNS(ns, "rect");
+            tip.setAttribute("x", "154.5");
+            tip.setAttribute("y", String(215 - h));
+            tip.setAttribute("width", "11");
+            tip.setAttribute("height", "24");
+            tip.setAttribute("rx", "5.5");
+            tip.setAttribute("fill", i % 3 === 0 ? "#c8402a" : (i % 3 === 1 ? "#8a5a2b" : "#a03a24"));
+            stick.appendChild(body);
+            stick.appendChild(tip);
+            g.appendChild(stick);
+          });
+        })();
+
+        /* ---- stars ---- */
+        (function buildStars() {
+          var box = document.getElementById("stars");
+          for (var i = 0; i < 64; i++) {
+            var s = document.createElement("i");
+            var size = (Math.random() * 2 + 1).toFixed(1);
+            s.style.width = size + "px";
+            s.style.height = size + "px";
+            s.style.left = (Math.random() * 100).toFixed(2) + "%";
+            s.style.top = (Math.random() * 100).toFixed(2) + "%";
+            s.style.animationDelay = (Math.random() * 3.6).toFixed(2) + "s";
+            box.appendChild(s);
+          }
+        })();
+
+        /* ---- grade legend ---- */
+        (function buildGradeList() {
+          var list = document.getElementById("gradeList");
+          GRADES.forEach(function (g) {
+            var row = document.createElement("div");
+            row.className = "grade-row";
+            var barWidth = Math.round(((g.index[0] + g.index[1]) / 2));
+            row.innerHTML =
+              '<span class="g-name"></span>' +
+              '<span class="g-bar"><i style="width:' + barWidth + '%"></i></span>' +
+              '<span class="g-desc"></span>';
+            row.querySelector(".g-name").textContent = g.name;
+            row.querySelector(".g-desc").textContent = g.desc;
+            list.appendChild(row);
+          });
+        })();
+
+        function pickGrade() {
+          var total = GRADES.reduce(function (sum, g) { return sum + g.weight; }, 0);
+          var roll = Math.random() * total;
+          for (var i = 0; i < GRADES.length; i++) {
+            roll -= GRADES[i].weight;
+            if (roll <= 0) return i;
+          }
+          return GRADES.length - 1;
+        }
+
+        function burst(count) {
+          if (reduced) return;
+          var rect = cylinderZone.getBoundingClientRect();
+          for (var i = 0; i < count; i++) {
+            var p = document.createElement("i");
+            var size = rand(3, 7);
+            p.style.width = size + "px";
+            p.style.height = size + "px";
+            p.style.left = "50%";
+            p.style.top = "18%";
+            var angle = Math.random() * Math.PI * 2;
+            var dist = rand(70, Math.max(90, rect.width * 0.55));
+            p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+            p.style.setProperty("--ty", (Math.sin(angle) * dist - 46) + "px");
+            particles.appendChild(p);
+            (function (el) { setTimeout(function () { el.remove(); }, 1000); })(p);
+          }
+        }
+
+        function renderSlip(gradeIdx) {
+          var grade = GRADES[gradeIdx];
+          var fortune = pick(grade.fortunes);
+          var guard = 0;
+          while (fortune === lastFortune && guard++ < 24) fortune = pick(grade.fortunes);
+          lastFortune = fortune;
+
+          var luckIndex = rand(grade.index[0], grade.index[1]);
+          var luckyNumber = rand(1, 99);
+          var color = pick(COLORS);
+          var luckyTime = pad(rand(7, 22)) + ":" + pad(pick([8, 9, 18, 19, 28, 38, 48, 58]));
+          var yi = pickTwo(YI);
+          var ji = pickTwo(JI);
+
+          var gradeHtml = grade.name.replace("上", '<span class="grade-hot">上</span>');
+          if (grade.name === "下签") gradeHtml = '<span class="grade-hot">下</span>签';
+
+          slipBody.innerHTML =
+            '<div class="slip-grade-row">' +
+              '<div><h3 class="slip-grade">' + gradeHtml + "</h3>" +
+              '<p class="grade-en">' + grade.en + "</p></div>" +
+              '<span class="slip-seal" id="slipSeal" aria-hidden="true">吉</span>' +
+            "</div>" +
+            '<p class="slip-fortune"></p>' +
+            '<div class="luck-meter">' +
+              '<div class="luck-meter-head"><span>今日运势指数</span><b>' + luckIndex + "</b></div>" +
+              '<div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>' +
+            "</div>" +
+            '<div class="slip-meta">' +
+              '<div><p class="meta-label">幸运数字</p><p class="meta-value"><span class="num">' + luckyNumber + "</span></p></div>" +
+              '<div><p class="meta-label">幸运色</p><p class="meta-value"><span class="swatch" style="background:' + color.hex + '"></span>' + color.name + "</p></div>" +
+              '<div><p class="meta-label">幸运时刻</p><p class="meta-value">' + luckyTime + "</p></div>" +
+            "</div>" +
+            '<div class="yi-ji">' +
+              '<span class="yi"><b>宜</b>' + yi[0] + "</span>" +
+              '<span class="yi"><b>宜</b>' + yi[1] + "</span>" +
+              '<span class="ji"><b>忌</b>' + ji[0] + "</span>" +
+              '<span class="ji"><b>忌</b>' + ji[1] + "</span>" +
+            "</div>";
+
+          slipBody.querySelector(".slip-fortune").textContent = fortune;
+
+          slip.classList.toggle("supreme", gradeIdx === 0);
+          slip.classList.remove("reveal");
+          void slip.offsetWidth;
+          slip.classList.add("reveal");
+
+          var seal = document.getElementById("slipSeal");
+          requestAnimationFrame(function () {
+            seal.classList.add("stamp");
+            document.getElementById("meterFill").style.width = luckIndex + "%";
+          });
+
+          liveRegion.textContent =
+            "抽到" + grade.name + "。" + fortune +
+            "幸运数字 " + luckyNumber + "，幸运色" + color.name + "。";
+        }
+
+        function draw() {
+          if (drawing) return;
+          drawing = true;
+          drawBtn.disabled = true;
+          drawBtnText.textContent = "摇签中…";
+
+          var shakeMs = reduced ? 60 : 880;
+          var riseMs = reduced ? 60 : 560;
+
+          cylinderZone.classList.add("shaking");
+          chosenStick.className = "chosen-stick";
+
+          setTimeout(function () {
+            cylinderZone.classList.remove("shaking");
+            chosenStick.classList.add("rise");
+            burst(16);
+
+            setTimeout(function () {
+              var gradeIdx = pickGrade();
+              renderSlip(gradeIdx);
+              if (gradeIdx === 0) burst(30);
+              chosenStick.classList.add("settle");
+
+              drawCount += 1;
+              if (bestGradeIdx === -1 || gradeIdx < bestGradeIdx) bestGradeIdx = gradeIdx;
+              document.getElementById("statCount").textContent = drawCount;
+              document.getElementById("statBest").textContent = GRADES[bestGradeIdx].name;
+
+              drawBtn.disabled = false;
+              drawBtnText.textContent = "再抽一支";
+              drawing = false;
+
+              var rect = slip.getBoundingClientRect();
+              if (rect.bottom > window.innerHeight || rect.top < 0) {
+                slip.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+              }
+            }, riseMs);
+          }, shakeMs);
+        }
+
+        drawBtn.addEventListener("click", draw);
+        cylinderZone.addEventListener("click", draw);
+        cylinderZone.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            draw();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
